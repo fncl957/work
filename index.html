@@ -63,6 +63,7 @@ body{
 }
 button{font-family:inherit}
 a{color:inherit}
+[hidden]{display:none!important}
 ::selection{background:rgba(59,91,219,.18)}
 
 /* ===================== 顶栏 ===================== */
@@ -156,7 +157,7 @@ a{color:inherit}
 }
 
 /* ===================== 记录输入区 ===================== */
-.composer{overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.composer{overflow:visible;transition:border-color .2s,box-shadow .2s}
 .composer:focus-within{border-color:#c3cdf7;box-shadow:0 1px 2px rgba(18,24,40,.04),0 18px 40px -24px rgba(59,91,219,.55)}
 [data-theme="dark"] .composer:focus-within{border-color:#3a4770}
 .composer textarea{
@@ -221,6 +222,127 @@ a{color:inherit}
 .search input::placeholder{color:var(--muted)}
 .search input:focus{width:225px;border-color:#c3cdf7}
 
+/* ===================== 单位 / 分类：下拉框 + 自定义输入 ===================== */
+.combo{position:relative;display:flex;flex:1 1 190px;min-width:150px}
+.combo-unit{flex:1 1 160px;min-width:130px}
+.combo > input{flex:1 1 auto;width:100%;min-width:0;padding-right:26px}
+.combo-caret{
+  position:absolute;right:3px;top:50%;transform:translateY(-50%);
+  width:22px;height:24px;border:0;border-radius:7px;background:transparent;
+  color:var(--muted);cursor:pointer;font-size:10px;line-height:1;display:grid;place-items:center;
+}
+.combo-caret:hover{background:var(--bg-soft);color:var(--accent)}
+.combo-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 30px -12px rgba(20,28,60,.28);padding:5px;
+  max-height:236px;overflow-y:auto;
+}
+.menu-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:7px 9px;border:0;border-radius:8px;background:none;
+  font-size:12.5px;color:var(--ink-2);cursor:pointer;text-align:left;transition:.12s;
+}
+.menu-item:hover{background:var(--bg-soft);color:var(--accent)}
+.menu-item em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.menu-sep{height:1px;background:var(--line);margin:5px 4px}
+.menu-empty{padding:10px 6px;font-size:12px;color:var(--muted);text-align:center}
+
+/* ===================== 筛选条 ===================== */
+.filter-row{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0 1px}
+.filter-label{
+  flex:0 0 auto;font-size:11px;color:var(--muted);letter-spacing:.6px;
+  padding-top:1px;min-width:26px;
+}
+.filter-chips{
+  display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;padding:1px 1px 3px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.filter-chips::-webkit-scrollbar{display:none}
+.unit-chip{
+  flex:0 0 auto;height:29px;padding:0 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+  font-size:12px;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;transition:.15s;
+}
+.unit-chip em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.unit-chip:hover{border-color:#c9d3f5;color:var(--accent)}
+.unit-chip.active{background:var(--ink);border-color:transparent;color:var(--card)}
+.unit-chip.active em{color:var(--card);opacity:.65}
+
+.unit{
+  font-size:11px;padding:2px 8px;border-radius:6px;letter-spacing:.3px;
+  background:var(--ink);color:var(--card);opacity:.9;
+}
+.unit[data-act]{cursor:pointer;transition:.15s}
+.unit[data-act]:hover{opacity:1;box-shadow:0 0 0 2px rgba(47,84,201,.14)}
+.unit.add{
+  background:transparent;color:var(--muted);opacity:1;
+  border:1px dashed var(--line);padding:1px 7px;
+}
+.unit.add:hover{color:var(--accent);border-color:#c9d3f5}
+.unit-edit{
+  width:96px;height:22px;padding:0 7px;border-radius:6px;font-size:11.5px;
+  border:1px solid var(--accent);background:var(--card);color:var(--ink);
+  outline:none;font-family:inherit;
+}
+[data-theme="dark"] .unit{opacity:.85}
+
+/* ===================== 导出弹层 ===================== */
+.modal .dlg.dlg-wide{max-width:620px;width:100%}
+.exp-sec{padding:12px 0 2px;border-top:1px solid var(--line)}
+.exp-sec:first-of-type{border-top:0;padding-top:6px}
+.exp-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.exp-sec-title{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.exp-quick{display:flex;gap:5px;flex-wrap:wrap}
+.mini-chip{
+  height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink-2);font-size:11.5px;cursor:pointer;transition:.15s;
+}
+.mini-chip:hover{border-color:var(--accent);color:var(--accent)}
+.mini-chip.on{background:var(--ink);color:var(--card);border-color:transparent}
+.exp-dates{display:flex;align-items:center;gap:8px}
+.exp-date{flex:1 1 0;display:flex;align-items:center;gap:6px;min-width:0}
+.exp-date span{font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.exp-date input{
+  flex:1 1 auto;min-width:0;height:34px;padding:0 8px;border-radius:9px;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);
+  font-size:12.5px;font-family:inherit;outline:0;
+}
+.exp-date input:focus{border-color:var(--accent)}
+.exp-dash{color:var(--muted);font-size:12px}
+.exp-hint{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+.exp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.exp-chips .unit-chip{height:27px;font-size:11.5px}
+
+/* ===================== 字典管理弹层 ===================== */
+.dict-sec{padding:12px 0;border-top:1px solid var(--line)}
+.dict-sec:first-of-type{border-top:0;padding-top:4px}
+.dict-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.dict-head > span:first-child{font-size:13px;font-weight:600;color:var(--ink)}
+.dict-tip{font-size:11px;color:var(--muted)}
+.dict-tags{display:flex;flex-wrap:wrap;gap:6px;min-height:26px;margin-bottom:10px}
+.dict-tag{
+  display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 6px 0 10px;
+  border-radius:999px;border:1px solid var(--line);background:var(--card);
+  font-size:12px;color:var(--ink-2);
+}
+.dict-tag em{font-style:normal;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dict-tag b{
+  width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:400;line-height:1;color:var(--muted);cursor:pointer;
+}
+.dict-tag b:hover{background:rgba(255,107,107,.14);color:#d84747}
+.dict-empty{font-size:12px;color:var(--muted);padding:4px 0}
+.dict-add{display:flex;gap:8px}
+.dict-add input{
+  flex:1 1 auto;min-width:0;height:34px;padding:0 10px;border-radius:9px;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);
+  font-size:12.5px;font-family:inherit;outline:0;
+}
+.dict-add input:focus{border-color:var(--accent)}
+.dict-add .primary-btn{height:34px;padding:0 14px;font-size:12.5px}
+
 /* ===================== 记录条目 ===================== */
 .entries{display:grid;gap:12px}
 .entry{
@@ -256,6 +378,10 @@ a{color:inherit}
   font-size:11.5px;color:var(--ink-2);background:var(--bg-soft);
   border-radius:6px;padding:2px 8px;letter-spacing:.2px;
 }
+.tag[data-act]{cursor:pointer;transition:.15s}
+.tag[data-act]:hover{color:var(--accent);box-shadow:0 0 0 2px rgba(47,84,201,.10)}
+.tag.add{background:transparent;border:1px dashed var(--line);color:var(--muted);padding:1px 7px}
+.tag.add:hover{color:var(--accent);border-color:#c9d3f5;box-shadow:none}
 .pill{
   border:0;cursor:pointer;border-radius:999px;padding:3px 10px;
   font-size:11.5px;line-height:1.5;transition:filter .15s;
@@ -514,6 +640,7 @@ body.ro .pend-item{cursor:default}
   background:var(--card);border:1px solid var(--line);border-radius:18px;
   box-shadow:0 26px 70px -26px rgba(12,16,30,.6);
   animation:panelIn .18s cubic-bezier(.2,.9,.3,1) both;
+  max-height:calc(100vh - 48px);overflow-y:auto;
 }
 .dlg h3{margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
 .dlg-sub{margin:6px 0 16px;font-size:11.5px;line-height:1.75;color:var(--muted)}
@@ -544,6 +671,8 @@ body.ro .pend-item{cursor:default}
   .entry-time{font-size:11px;padding-top:2px}
   .composer-row{gap:8px}
   .composer-row input[type="text"]{flex:1 1 100%}
+  .composer-row .combo{flex:1 1 100%;min-width:0}
+  .composer-row .combo-unit{flex:1 1 100%}
   .search{margin-left:0;width:100%}
   .search input, .search input:focus{width:100%}
   .sync-chip span{display:none}
@@ -646,8 +775,16 @@ body.ro .pend-item{cursor:default}
       <section class="card composer">
         <textarea id="input" rows="3" placeholder="今天做了什么？比如：完成结算模块重构，修复重复扣款的问题…"></textarea>
         <div class="composer-row">
-          <input type="text" id="tagInput" placeholder="项目 / 分类（可留空）" list="tagList" autocomplete="off">
-          <datalist id="tagList"></datalist>
+          <div class="combo combo-unit">
+            <input type="text" id="unitInput" placeholder="单位" autocomplete="off" spellcheck="false">
+            <button class="combo-caret" id="unitCaret" aria-label="选择单位" title="选择已有单位">▾</button>
+            <div class="combo-menu" id="unitMenu" hidden></div>
+          </div>
+          <div class="combo">
+            <input type="text" id="tagInput" placeholder="项目 / 分类" autocomplete="off" spellcheck="false">
+            <button class="combo-caret" id="tagCaret" aria-label="选择项目分类" title="选择已有分类">▾</button>
+            <div class="combo-menu" id="tagMenu" hidden></div>
+          </div>
           <div class="segmented" role="group" aria-label="状态">
             <button class="status-opt active" data-status="done">已完成</button>
             <button class="status-opt" data-status="doing">进行中</button>
@@ -668,6 +805,11 @@ body.ro .pend-item{cursor:default}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
           <input type="text" id="search" placeholder="搜索全部记录…" autocomplete="off">
         </div>
+      </div>
+
+      <div class="filter-row" id="unitBar" hidden>
+        <span class="filter-label">单位</span>
+        <div class="filter-chips" id="unitChips"></div>
       </div>
 
       <div class="entries" id="entries"></div>
@@ -759,6 +901,72 @@ body.ro .pend-item{cursor:default}
     <div class="dlg-foot">
       <button class="ghost-btn" id="lgCancel">取消</button>
       <button class="primary-btn" id="lgOk">登录</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="expModal" aria-hidden="true">
+  <div class="modal-mask" data-close="1"></div>
+  <section class="dlg dlg-wide" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <h3 id="expTitle">导出工作日志</h3>
+    <p class="dlg-sub">选日期范围与单位 / 分类，导出为 Markdown。</p>
+
+    <div class="exp-sec">
+      <div class="exp-sec-head">
+        <span class="exp-sec-title">日期范围</span>
+        <div class="exp-quick">
+          <button class="mini-chip" data-range="all">全部日期</button>
+          <button class="mini-chip" data-range="month">本月</button>
+          <button class="mini-chip" data-range="week">本周</button>
+          <button class="mini-chip" data-range="today">今天</button>
+        </div>
+      </div>
+      <div class="exp-dates">
+        <label class="exp-date"><span>从</span><input type="date" id="expFrom"></label>
+        <span class="exp-dash">—</span>
+        <label class="exp-date"><span>到</span><input type="date" id="expTo"></label>
+      </div>
+      <p class="exp-hint" id="expHint"></p>
+    </div>
+
+    <div class="exp-sec">
+      <div class="exp-sec-head"><span class="exp-sec-title">单位</span></div>
+      <div class="exp-chips" id="expUnits"></div>
+    </div>
+
+    <div class="dlg-foot">
+      <button class="ghost-btn" id="expCancel">取消</button>
+      <button class="primary-btn" id="expOk">导出 Markdown</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="dictModal" aria-hidden="true">
+  <div class="modal-mask" data-close="1"></div>
+  <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="dictTitle">
+    <h3 id="dictTitle">管理单位与分类</h3>
+    <p class="dlg-sub">这里维护下拉里的选项。平时记录时也能直接输入新值，会自动收进列表。</p>
+
+    <div class="dict-sec">
+      <div class="dict-head"><span>单位</span><span class="dict-tip" id="dictUnitTip"></span></div>
+      <div class="dict-tags" id="dictUnits"></div>
+      <div class="dict-add">
+        <input type="text" id="dictUnitInput" placeholder="新增单位，如 交投" autocomplete="off">
+        <button class="primary-btn" id="dictUnitAdd">添加</button>
+      </div>
+    </div>
+
+    <div class="dict-sec">
+      <div class="dict-head"><span>项目 / 分类</span><span class="dict-tip" id="dictTagTip"></span></div>
+      <div class="dict-tags" id="dictTags"></div>
+      <div class="dict-add">
+        <input type="text" id="dictTagInput" placeholder="新增分类，如 结算" autocomplete="off">
+        <button class="primary-btn" id="dictTagAdd">添加</button>
+      </div>
+    </div>
+
+    <div class="dlg-foot">
+      <button class="primary-btn" id="dictDone">完成</button>
     </div>
   </section>
 </div>
@@ -894,11 +1102,12 @@ var AUTH = {
   }
 
   /* ===================== 状态 ===================== */
-  var state = { records: [], deleted: {} };
+  var state = { records: [], deleted: {}, units: [], tags: [] };
   var selected = todayStr();
   var view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   var curStatus = 'done';
   var query = '';
+  var unitFilter = '';
   var freshId = null;
   var pendingDel = null, delTimer = null;
   var pushing = false, pushTimer = null, lastPullAt = 0;
@@ -911,6 +1120,8 @@ var AUTH = {
       return r && typeof r.date === 'string' && typeof r.text === 'string' && r.id;
     }).map(function(r){
       r.status = STATUS[r.status] ? r.status : 'done';
+      r.unit = typeof r.unit === 'string' ? r.unit.trim() : '';
+      r.tag = typeof r.tag === 'string' ? r.tag.trim() : '';
       r.updatedAt = r.updatedAt || r.createdAt || Date.now();
       r.createdAt = r.createdAt || r.updatedAt;
       return r;
@@ -925,6 +1136,8 @@ var AUTH = {
         var d = JSON.parse(raw);
         state.records = sanitize(d.records);
         state.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
+        state.units = Array.isArray(d.units) ? d.units.filter(Boolean) : [];
+        state.tags = Array.isArray(d.tags) ? d.tags.filter(Boolean) : [];
         return;
       }catch(e){}
     }
@@ -941,7 +1154,7 @@ var AUTH = {
 
   function saveLocal(){
     try{
-      localStorage.setItem(LS_KEY, JSON.stringify({ v:3, records: state.records, deleted: state.deleted }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ v:3, records: state.records, deleted: state.deleted, units: state.units, tags: state.tags }));
     }catch(e){ showToast('本地缓存写入失败'); }
   }
 
@@ -982,26 +1195,45 @@ var AUTH = {
   }
 
   function parseRemote(meta){
-    if(!meta || !meta.content) return Promise.resolve({ records:[], deleted:{} });
+    if(!meta || !meta.content) return Promise.resolve({ records:[], deleted:{}, units:[] });
     var text = b642str(meta.content);
-    if(!text.trim()) return Promise.resolve({ records:[], deleted:{} });
+    if(!text.trim()) return Promise.resolve({ records:[], deleted:{}, units:[] });
     var parsed;
     try{ parsed = JSON.parse(text); }catch(e){ return Promise.reject(new Error('远端文件格式异常')); }
-    if(Array.isArray(parsed)) return Promise.resolve({ records: sanitize(parsed), deleted:{} });
+    if(Array.isArray(parsed)) return Promise.resolve({ records: sanitize(parsed), deleted:{}, units:[], tags:[] });
     if(parsed && parsed.alg){
       return decryptState(parsed).then(function(d){
-        if(!d) return { records:[], deleted:{} };
-        return { records: sanitize(d.records), deleted: d.deleted || {} };
+        if(!d) return { records:[], deleted:{}, units:[], tags:[] };
+        return { records: sanitize(d.records), deleted: d.deleted || {},
+                 units: Array.isArray(d.units) ? d.units.filter(Boolean) : [],
+                 tags: Array.isArray(d.tags) ? d.tags.filter(Boolean) : [] };
       }).catch(function(){
         throw new Error('解密失败，请检查口令是否被改过');
       });
     }
-    return Promise.resolve({ records: sanitize(parsed.records), deleted: parsed.deleted || {} });
+    return Promise.resolve({
+      records: sanitize(parsed.records),
+      deleted: parsed.deleted || {},
+      units: Array.isArray(parsed.units) ? parsed.units.filter(Boolean) : [],
+      tags: Array.isArray(parsed.tags) ? parsed.tags.filter(Boolean) : []
+    });
   }
 
   /* ===================== 合并 ===================== */
+  function poolMerge(){
+    var out = [], seen = {};
+    for(var i=0;i<arguments.length;i++){
+      var arr = arguments[i] || [];
+      for(var j=0;j<arr.length;j++){
+        var v = String(arr[j] == null ? '' : arr[j]).trim();
+        if(v && !seen[v]){ seen[v] = 1; out.push(v); }
+      }
+    }
+    return out;
+  }
+
   function mergeStates(a, b){
-    var map = {}, del = {};
+    var map = {}, del = {}, units = [], tags = [];
     [a, b].forEach(function(s){
       if(!s) return;
       (s.records || []).forEach(function(r){
@@ -1012,6 +1244,8 @@ var AUTH = {
       Object.keys(s.deleted || {}).forEach(function(id){
         del[id] = Math.max(del[id] || 0, s.deleted[id] || 0);
       });
+      units = poolMerge(units, s.units);
+      tags = poolMerge(tags, s.tags);
     });
     var out = [];
     Object.keys(map).forEach(function(id){
@@ -1019,11 +1253,18 @@ var AUTH = {
       if(del[id] && del[id] >= t) return;
       out.push(r);
     });
-    return { records: out, deleted: del };
+    // 记录里出现过的单位 / 分类也算进池子，旧数据不会丢
+    out.forEach(function(r){
+      units = poolMerge(units, [r.unit]);
+      tags = poolMerge(tags, [r.tag]);
+    });
+    return { records: out, deleted: del, units: units, tags: tags };
   }
 
   function fingerprint(s){
-    return (s.records || []).map(function(r){ return r.id + ':' + (r.updatedAt || r.createdAt || 0); }).sort().join('|');
+    return (s.records || []).map(function(r){ return r.id + ':' + (r.updatedAt || r.createdAt || 0); }).sort().join('|')
+      + '#' + (s.units || []).slice().sort().join(',')
+      + '#' + (s.tags || []).slice().sort().join(',');
   }
 
   /* ===================== 同步流程 ===================== */
@@ -1053,6 +1294,8 @@ var AUTH = {
         var needPush = fingerprint(merged) !== fingerprint(remote);
         state.records = merged.records;
         state.deleted = merged.deleted;
+        state.units = merged.units;
+        state.tags = merged.tags;
         saveLocal();
         renderAll();
         lastPullAt = Date.now();
@@ -1067,7 +1310,7 @@ var AUTH = {
     pushing = true;
     setSync('busy', '同步中…');
     var payload;
-    return encryptState({ v:3, savedAt: Date.now(), records: state.records, deleted: state.deleted })
+    return encryptState({ v:3, savedAt: Date.now(), records: state.records, deleted: state.deleted, units: state.units, tags: state.tags })
       .then(function(p){
         payload = p;
         return remoteGet();
@@ -1100,7 +1343,7 @@ var AUTH = {
     var payload;
     return pullMerge()
       .then(function(needPush){
-        return encryptState({ v:3, savedAt: Date.now(), records: state.records, deleted: state.deleted })
+        return encryptState({ v:3, savedAt: Date.now(), records: state.records, deleted: state.deleted, units: state.units, tags: state.tags })
           .then(function(p){ payload = p; return needPush; });
       })
       .then(function(needPush){
@@ -1167,7 +1410,12 @@ var AUTH = {
 
   /* ===================== 渲染：条目 ===================== */
   function entryHTML(r, showDate){
-    var tag = r.tag ? '<span class="tag">'+esc(r.tag)+'</span>' : '';
+    var unit = r.unit
+      ? '<span class="unit" data-act="unit" title="点击修改单位">'+esc(r.unit)+'</span>'
+      : '<span class="unit add" data-act="unit" title="点击添加单位">+ 单位</span>';
+    var tag = r.tag
+      ? '<span class="tag" data-act="tag" title="点击修改分类">'+esc(r.tag)+'</span>'
+      : '<span class="tag add" data-act="tag" title="点击添加分类">+ 分类</span>';
     var st = STATUS[r.status] ? r.status : 'done';
     var fresh = (r.id === freshId) ? ' fresh' : '';
     return '<article class="entry'+fresh+'" data-id="'+esc(r.id)+'" data-status="'+st+'">'
@@ -1175,7 +1423,7 @@ var AUTH = {
       + '<div class="entry-body">'
       +   (showDate ? '<span class="entry-date">'+esc(cnDate(r.date))+'</span>' : '')
       +   '<p class="entry-text" data-role="text">'+esc(r.text)+'</p>'
-      +   '<div class="entry-meta">'+tag
+      +   '<div class="entry-meta">'+unit+tag
       +     '<button class="pill '+st+'" data-act="cycle" title="点击切换状态"><span>'+STATUS[st]+'</span></button>'
       +   '</div>'
       + '</div>'
@@ -1197,27 +1445,201 @@ var AUTH = {
       + '</div>';
   }
 
+  function byDateDesc(a,b){
+    if(a.date === b.date) return byTimeDesc(a,b);
+    return a.date < b.date ? 1 : -1;
+  }
+
+  function dayRecords(){
+    return state.records.filter(function(r){ return r.date === selected; });
+  }
+
+  // 当前筛选条件是否生效（未标 = 空值）
+  function matchUnit(r, f){ return f === '__none__' ? !String(r.unit||'').trim() : String(r.unit||'') === f; }
+
   function renderEntries(){
     var box = $('#entries');
-    var list, title;
+    var list, title, showDate = false;
 
     if(query){
       var q = query.toLowerCase();
       list = state.records.filter(function(r){
-        return (r.text + ' ' + (r.tag||'')).toLowerCase().indexOf(q) > -1;
-      }).sort(function(a,b){
-        if(a.date === b.date) return byTimeDesc(a,b);
-        return a.date < b.date ? 1 : -1;
-      });
+        return (r.text + ' ' + (r.tag||'') + ' ' + (r.unit||'')).toLowerCase().indexOf(q) > -1;
+      }).sort(byDateDesc);
       title = '搜索结果';
+      showDate = true;
     }else{
-      list = state.records.filter(function(r){ return r.date === selected; }).sort(byTimeDesc);
-      title = (selected === todayStr()) ? '今日记录' : cnDate(selected)+' 的记录';
+      list = dayRecords();
+      if(unitFilter) list = list.filter(function(r){ return matchUnit(r, unitFilter); });
+      list = list.sort(byTimeDesc);
+      title = (selected === todayStr()) ? '今日记录' : cnDate(selected) + ' 的记录';
+      if(unitFilter) title += ' · ' + (unitFilter === '__none__' ? '未标单位' : unitFilter);
     }
 
     $('#listTitle').textContent = title;
     $('#listCount').textContent = list.length;
-    box.innerHTML = list.length ? list.map(function(r){ return entryHTML(r, !!query); }).join('') : emptyHTML();
+    if(list.length){
+      box.innerHTML = list.map(function(r){ return entryHTML(r, showDate); }).join('');
+    }else if(query || unitFilter){
+      box.innerHTML = emptyFilterHTML();
+    }else{
+      box.innerHTML = emptyHTML();
+    }
+  }
+
+  function emptyFilterHTML(){
+    return '<div class="empty">'
+      + '<div class="empty-icon">'
+      + '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M20 12.5 12.5 20a2 2 0 0 1-2.8 0L4 14.3V4h10.3l5.7 5.7a2 2 0 0 1 0 2.8z"/><circle cx="8.6" cy="8.6" r="1.4"/></svg>'
+      + '</div>'
+      + '<p class="empty-title">这天没有符合筛选的记录</p>'
+      + '<p class="empty-sub">再点一下已选中的标签可以取消筛选，或者换一天看看。</p>'
+      + '</div>';
+  }
+
+  /* ===================== 渲染：筛选条（当天范围内） ===================== */
+  function countBy(records, field){
+    var m = {};
+    records.forEach(function(r){
+      var v = String(r[field] || '').trim();
+      if(v) m[v] = (m[v] || 0) + 1;
+    });
+    return m;
+  }
+
+  // 池子 = 手动管理过的 + 记录里出现过的
+  function dictPool(kind){
+    var managed = kind === 'unit' ? (state.units || []) : (state.tags || []);
+    var used = state.records.map(function(r){ return kind === 'unit' ? r.unit : r.tag; });
+    return poolMerge(managed, used);
+  }
+  function unitPool(){ return dictPool('unit'); }
+  function tagPool(){ return dictPool('tag'); }
+
+  function renderFilters(){
+    if(query){
+      $('#unitBar').hidden = true;
+      return;
+    }
+    var day = dayRecords();
+    var uCounts = countBy(day, 'unit');
+    var uNone = day.filter(function(r){ return !String(r.unit||'').trim(); }).length;
+
+    var uUnits = Object.keys(uCounts).sort(function(a,b){
+      if(uCounts[b] !== uCounts[a]) return uCounts[b] - uCounts[a];
+      return String(a).localeCompare(String(b), 'zh');
+    });
+
+    var barU = $('#unitBar');
+
+    if(!uUnits.length && !uNone){
+      barU.hidden = true;
+      $('#unitChips').innerHTML = '';
+      unitFilter = '';
+      return;
+    }
+    barU.hidden = false;
+    var h = '<button class="unit-chip' + (unitFilter ? '' : ' active') + '" data-unit="">全部<em>' + day.length + '</em></button>';
+    uUnits.forEach(function(u){
+      h += '<button class="unit-chip' + (unitFilter === u ? ' active' : '') + '" data-unit="' + esc(u) + '">' + esc(u) + '<em>' + uCounts[u] + '</em></button>';
+    });
+    if(uNone){
+      h += '<button class="unit-chip' + (unitFilter === '__none__' ? ' active' : '') + '" data-unit="__none__">未标<em>' + uNone + '</em></button>';
+    }
+    $('#unitChips').innerHTML = h;
+  }
+
+  /* ===================== 渲染：下拉菜单（单位 / 分类） ===================== */
+  function renderComboMenu(kind){
+    var input = kind === 'unit' ? $('#unitInput') : $('#tagInput');
+    var menu = kind === 'unit' ? $('#unitMenu') : $('#tagMenu');
+    if(!input || !menu) return;
+    var qv = input.value.trim().toLowerCase();
+    var counts = countBy(state.records, kind === 'unit' ? 'unit' : 'tag');
+    var pool = (kind === 'unit' ? unitPool() : tagPool()).filter(function(v){
+      return !qv || v.toLowerCase().indexOf(qv) > -1;
+    }).sort(function(a,b){
+      var ca = counts[a] || 0, cb = counts[b] || 0;
+      if(cb !== ca) return cb - ca;
+      return String(a).localeCompare(String(b), 'zh');
+    });
+
+    var html = '';
+    if(!pool.length){
+      html = '<div class="menu-empty">' + (qv ? '没有匹配的选项，直接敲字就是新值' : '还没有选项，直接输入就会自动收录') + '</div>';
+    }else{
+      pool.forEach(function(v){
+        html += '<button type="button" class="menu-item" data-pick="' + esc(v) + '"><span>' + esc(v) + '</span><em>' + (counts[v] || 0) + '</em></button>';
+      });
+    }
+    html += '<div class="menu-sep"></div>'
+      + '<button type="button" class="menu-item" data-manage="1"><span>管理' + (kind === 'unit' ? '单位' : '分类') + '…</span><em>设置</em></button>';
+    menu.innerHTML = html;
+  }
+
+  function openMenu(kind){
+    closeMenus();
+    var menu = kind === 'unit' ? $('#unitMenu') : $('#tagMenu');
+    renderComboMenu(kind);
+    menu.hidden = false;
+  }
+  function closeMenus(){
+    ['#unitMenu','#tagMenu'].forEach(function(sel){
+      var m = $(sel);
+      if(m) m.hidden = true;
+    });
+  }
+
+  /* ===================== 渲染：单位 / 分类管理 ===================== */
+  function renderDict(){
+    var uCounts = countBy(state.records, 'unit');
+    var tCounts = countBy(state.records, 'tag');
+    var units = unitPool().sort(function(a,b){ return String(a).localeCompare(String(b),'zh'); });
+    var tags = tagPool().sort(function(a,b){ return String(a).localeCompare(String(b),'zh'); });
+
+    $('#dictUnits').innerHTML = units.length ? units.map(function(u){
+      return '<span class="dict-tag">' + esc(u) + '<em>' + (uCounts[u]||0) + '</em>'
+        + '<b data-del-unit="' + esc(u) + '" title="移除这个选项">×</b></span>';
+    }).join('') : '<p class="dict-empty">还没有单位，下面加一个吧</p>';
+
+    $('#dictTags').innerHTML = tags.length ? tags.map(function(t){
+      return '<span class="dict-tag">' + esc(t) + '<em>' + (tCounts[t]||0) + '</em>'
+        + '<b data-del-tag="' + esc(t) + '" title="移除这个选项">×</b></span>';
+    }).join('') : '<p class="dict-empty">还没有分类，下面加一个吧</p>';
+
+    $('#dictUnitTip').textContent = '已用 ' + units.length + ' 个';
+    $('#dictTagTip').textContent = '已用 ' + tags.length + ' 个';
+  }
+
+  function openDict(){ renderDict(); var m = $('#dictModal'); m.classList.add('show'); m.setAttribute('aria-hidden','false'); document.body.classList.add('lock'); }
+  function closeDict(){ var m = $('#dictModal'); m.classList.remove('show'); m.setAttribute('aria-hidden','true'); document.body.classList.remove('lock'); }
+
+  function addDictValue(kind, raw){
+    if(!guardEdit()) return;
+    var v = String(raw||'').trim();
+    if(!v){ showToast('先输入内容再添加'); return; }
+    var arr = kind === 'unit' ? state.units : state.tags;
+    if(dictPool(kind).indexOf(v) === -1) arr.push(v);
+    else if(arr.indexOf(v) === -1) arr.push(v);
+    if(kind === 'unit') $('#dictUnitInput').value = '';
+    else $('#dictTagInput').value = '';
+    afterChange();
+    renderDict();
+    showToast('已添加「' + v + '」');
+  }
+
+  function delDictValue(kind, v){
+    if(!guardEdit()) return;
+    var arr = kind === 'unit' ? state.units : state.tags;
+    var idx = arr.indexOf(v);
+    if(idx > -1) arr.splice(idx, 1);
+    var used = state.records.filter(function(r){
+      return String((kind === 'unit' ? r.unit : r.tag) || '').trim() === v;
+    }).length;
+    afterChange();
+    renderDict();
+    showToast(used ? '已从选项移除；仍有 ' + used + ' 条记录在用，筛选里还会出现' : '已移除「' + v + '」');
   }
 
   /* ===================== 渲染：日历 ===================== */
@@ -1289,16 +1711,6 @@ var AUTH = {
       var active = (d === selected) ? ' active' : '';
       return '<button class="archive-item'+active+'" data-date="'+d+'">'
         + '<span>'+esc(cnDate(d))+'</span><em>'+map[d]+' 条</em></button>';
-    }).join('');
-  }
-
-  function renderTags(){
-    var seen = {}, tags = [];
-    state.records.forEach(function(r){
-      if(r.tag && !seen[r.tag]){ seen[r.tag] = 1; tags.push(r.tag); }
-    });
-    $('#tagList').innerHTML = tags.slice(0,20).map(function(t){
-      return '<option value="'+esc(t)+'"></option>';
     }).join('');
   }
 
@@ -1378,7 +1790,9 @@ var AUTH = {
 
   function pendItemHTML(it){
     var r = it.r, st = r.status;
-    var meta = esc(cnDate(r.date));
+    var meta = '';
+    if(r.unit) meta += '<span class="unit">' + esc(r.unit) + '</span>';
+    meta += esc(cnDate(r.date));
     if(r.tag) meta += '<span class="sp">·</span>' + esc(r.tag);
     var flag = '';
     if(it.overdue) flag = '<em class="pi-flag od">逾期 ' + it.gone + ' 天</em>';
@@ -1511,6 +1925,7 @@ var AUTH = {
       g.items.forEach(function(it){
         var dd = parseDate(it.r.date);
         out += '- ' + pad(dd.getMonth()+1) + '/' + pad(dd.getDate()) + ' '
+          + (it.r.unit ? '[' + it.r.unit + '] ' : '')
           + (it.r.tag ? '#' + it.r.tag + ' ' : '')
           + it.r.text.replace(/\n/g, ' ')
           + (it.overdue ? '（逾期 ' + it.gone + ' 天）' : (it.stale ? '（挂了 ' + it.gone + ' 天）' : ''))
@@ -1697,11 +2112,11 @@ var AUTH = {
 
   function renderAll(){
     renderHero();
+    renderFilters();
     renderEntries();
     renderCalendar();
     renderStats();
     renderArchive();
-    renderTags();
     renderPendBadge();
     if(pendOpen) renderPendBody();
   }
@@ -1712,6 +2127,7 @@ var AUTH = {
     var d = parseDate(ds);
     view = new Date(d.getFullYear(), d.getMonth(), 1);
     query = '';
+    unitFilter = '';
     $('#search').value = '';
     renderAll();
   }
@@ -1740,22 +2156,30 @@ var AUTH = {
       return;
     }
     var now = Date.now();
+    var unit = $('#unitInput').value.trim();
+    var tag = $('#tagInput').value.trim();
     var rec = {
       id: uid(),
       date: selected,
       time: nowTime(),
       text: text,
-      tag: $('#tagInput').value.trim(),
+      unit: unit,
+      tag: tag,
       status: curStatus,
       createdAt: now,
       updatedAt: now
     };
     state.records.push(rec);
+    if(unit && (state.units || []).indexOf(unit) === -1) state.units.push(unit);
+    if(tag && (state.tags || []).indexOf(tag) === -1) state.tags.push(tag);
     freshId = rec.id;
     delete state.deleted[rec.id];
+    closeMenus();
 
     ta.value = '';
     $('#tagInput').value = '';
+    // 新增内容的单位不在当前筛选范围内时，退出筛选，免得刚记完看不见
+    if(unitFilter && unitFilter !== (unit || '__none__')) unitFilter = '';
     autoGrow(ta);
     $('#charCount').textContent = '';
     if(query){ query = ''; $('#search').value = ''; }
@@ -1801,6 +2225,46 @@ var AUTH = {
     });
   }
 
+  function editField(id, el, kind){
+    if(!guardEdit()) return;
+    var r = findRecord(id);
+    if(!r) return;
+    var cur = kind === 'unit' ? (r.unit || '') : (r.tag || '');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'unit-edit';
+    inp.value = cur;
+    inp.placeholder = kind === 'unit' ? '单位' : '分类';
+    inp.setAttribute('autocomplete','off');
+    el.replaceWith(inp);
+    inp.focus();
+    inp.select();
+
+    var done = false;
+    function commit(save){
+      if(done) return;
+      done = true;
+      var v = save ? inp.value.trim() : cur;
+      if(save && v !== cur){
+        if(kind === 'unit'){ r.unit = v; if(v && (state.units||[]).indexOf(v) === -1) state.units.push(v); }
+        else{ r.tag = v; if(v && (state.tags||[]).indexOf(v) === -1) state.tags.push(v); }
+        r.updatedAt = Date.now();
+        afterChange();
+        showToast(v ? (kind === 'unit' ? '单位已改为「' : '分类已改为「') + v + '」' : (kind === 'unit' ? '已清除单位' : '已清除分类'));
+      }else{
+        renderAll();
+      }
+    }
+    inp.addEventListener('blur', function(){ commit(true); });
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); commit(true); }
+      if(e.key === 'Escape'){ e.preventDefault(); commit(false); }
+    });
+  }
+
+  // 兼容旧调用
+  function editUnit(id, el){ editField(id, el, 'unit'); }
+
   function askDelete(id, btn){
     if(!guardEdit()) return;
     if(pendingDel === id){
@@ -1834,6 +2298,8 @@ var AUTH = {
     if(!r) return;
 
     if(act === 'del'){ askDelete(id, btn); return; }
+    if(act === 'unit'){ editField(id, btn, 'unit'); return; }
+    if(act === 'tag'){ editField(id, btn, 'tag'); return; }
 
     if(act === 'cycle'){
       if(!guardEdit()) return;
@@ -1865,19 +2331,151 @@ var AUTH = {
     setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 120);
   }
 
-  function exportMd(){
+  /* ---- 导出：日期区间 + 单位 ---- */
+  var expUnit = '__all__';
+
+  function openExport(){
     if(!state.records.length){ showToast('还没有记录可以导出'); return; }
-    var dates = Object.keys(state.records.reduce(function(m,r){ m[r.date]=1; return m; },{})).sort().reverse();
-    var out = '# 工作日志\n\n> 导出时间：' + new Date().toLocaleString('zh-CN') + '\n> 共 ' + state.records.length + ' 条记录\n';
+    var all = state.records.map(function(r){ return r.date; }).sort();
+    $('#expFrom').value = all[0] || '';
+    $('#expTo').value = all[all.length-1] || todayStr();
+    expUnit = '__all__';
+    renderExportOptions();
+    var m = $('#expModal');
+    m.classList.add('show');
+    m.setAttribute('aria-hidden','false');
+    document.body.classList.add('lock');
+  }
+
+  function closeExport(){
+    var m = $('#expModal');
+    m.classList.remove('show');
+    m.setAttribute('aria-hidden','true');
+    document.body.classList.remove('lock');
+  }
+
+  function expRange(){
+    var from = $('#expFrom').value || '', to = $('#expTo').value || '';
+    if(from && to && from > to){ var t = from; from = to; to = t; }
+    return { from: from, to: to };
+  }
+
+  function expBase(){
+    var rg = expRange();
+    return state.records.filter(function(r){
+      if(rg.from && r.date < rg.from) return false;
+      if(rg.to && r.date > rg.to) return false;
+      return true;
+    }).sort(byDateDesc);
+  }
+
+  function expRecords(){
+    return expBase().filter(function(r){
+      if(expUnit !== '__all__' && !matchUnit(r, expUnit)) return false;
+      return true;
+    });
+  }
+
+  function chipRow(attr, current, counts, total, noneCount, noneLabel){
+    var keys = Object.keys(counts).sort(function(a,b){
+      if(counts[b] !== counts[a]) return counts[b] - counts[a];
+      return String(a).localeCompare(String(b), 'zh');
+    });
+    var html = '<button type="button" class="unit-chip' + (current === '__all__' ? ' active' : '') + '" ' + attr + '="__all__">全部<em>' + total + '</em></button>';
+    keys.forEach(function(k){
+      html += '<button type="button" class="unit-chip' + (current === k ? ' active' : '') + '" ' + attr + '="' + esc(k) + '">' + esc(k) + '<em>' + counts[k] + '</em></button>';
+    });
+    if(noneCount){
+      html += '<button type="button" class="unit-chip' + (current === '__none__' ? ' active' : '') + '" ' + attr + '="__none__">' + noneLabel + '<em>' + noneCount + '</em></button>';
+    }
+    return html;
+  }
+
+  function renderExportOptions(){
+    var base = expBase();
+    var uCounts = countBy(base, 'unit');
+    var uNone = base.filter(function(r){ return !String(r.unit||'').trim(); }).length;
+
+    $('#expUnits').innerHTML = chipRow('data-eu', expUnit, uCounts, base.length, uNone, '未标');
+
+    var rg = expRange();
+    var rangeTxt = (!rg.from && !rg.to) ? '全部日期' : ((rg.from || '最早') + ' ~ ' + (rg.to || '最新'));
+    var picked = expRecords().length;
+    $('#expHint').textContent = rangeTxt + ' · 共 ' + base.length + ' 条'
+      + (picked !== base.length ? '，当前筛选 ' + picked + ' 条' : '');
+
+    // 日期快捷按钮高亮
+    var t = todayStr();
+    var now = new Date();
+    var mon = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7));
+    var wk = fmt(monday);
+    var all = state.records.map(function(r){ return r.date; }).sort();
+    document.querySelectorAll('.exp-quick .mini-chip').forEach(function(b){
+      var k = b.getAttribute('data-range');
+      var on = false;
+      if(k === 'today') on = (rg.from === t && rg.to === t);
+      if(k === 'week') on = (rg.from === wk && rg.to === t);
+      if(k === 'month') on = (rg.from === mon && rg.to === t);
+      if(k === 'all') on = (all.length && rg.from === all[0] && rg.to === all[all.length-1]);
+      b.classList.toggle('on', !!on);
+    });
+  }
+
+  function applyRange(kind){
+    var t = todayStr(), now = new Date();
+    if(kind === 'all'){
+      var all = state.records.map(function(r){ return r.date; }).sort();
+      $('#expFrom').value = all[0] || '';
+      $('#expTo').value = all[all.length-1] || t;
+    }else if(kind === 'today'){
+      $('#expFrom').value = t; $('#expTo').value = t;
+    }else if(kind === 'week'){
+      var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7));
+      $('#expFrom').value = fmt(monday); $('#expTo').value = t;
+    }else if(kind === 'month'){
+      $('#expFrom').value = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
+      $('#expTo').value = t;
+    }
+    renderExportOptions();
+  }
+
+  function exportMd(){
+    var pool = expRecords();
+    if(!pool.length){ showToast('这个范围内没有记录'); return; }
+
+    var rg = expRange();
+    var rangeTxt = (!rg.from && !rg.to) ? '全部日期' : ((rg.from || '最早') + ' ~ ' + (rg.to || '最新'));
+    var uTxt = expUnit === '__all__' ? '全部单位' : (expUnit === '__none__' ? '未标单位' : expUnit);
+
+    var dates = Object.keys(pool.reduce(function(m,r){ m[r.date]=1; return m; },{})).sort().reverse();
+    var out = '# 工作日志\n\n'
+      + '> 导出时间：' + new Date().toLocaleString('zh-CN') + '\n'
+      + '> 日期范围：' + rangeTxt + '\n'
+      + '> 单位：' + uTxt + '\n'
+      + '> 共 ' + pool.length + ' 条记录\n';
+
     dates.forEach(function(d){
       var dt = parseDate(d);
       out += '\n## ' + dt.getFullYear() + '-' + pad(dt.getMonth()+1) + '-' + pad(dt.getDate()) + ' ' + WEEK[dt.getDay()] + '\n\n';
-      state.records.filter(function(r){ return r.date === d; }).sort(byTimeAsc).forEach(function(r){
-        out += '- ' + (r.time||'') + ' 【' + (STATUS[r.status]||'已完成') + '】' + r.text.replace(/\n/g, '\n  ') + (r.tag ? ' #' + r.tag : '') + '\n';
+      pool.filter(function(r){ return r.date === d; }).sort(byTimeAsc).forEach(function(r){
+        var u = String(r.unit||'').trim();
+        out += '- ' + (r.time||'') + ' 【' + (STATUS[r.status]||'已完成') + '】'
+          + (u && expUnit === '__all__' ? '[' + u + '] ' : '')
+          + r.text.replace(/\n/g, '\n  ')
+          + (r.tag ? ' #' + r.tag : '') + '\n';
       });
     });
-    download('工作日志-'+todayStr()+'.md', '\ufeff'+out, 'text/markdown;charset=utf-8');
-    showToast('已导出 Markdown');
+
+    var name = '工作日志';
+    if(rg.from || rg.to) name += '-' + (rg.from || '最早') + '_' + (rg.to || '最新');
+    else name += '-全部';
+    if(expUnit !== '__all__') name += '-' + (expUnit === '__none__' ? '未标单位' : expUnit);
+    name = name.replace(/[\\/:*?"<>|]/g, '_') + '.md';
+
+    download(name, '\ufeff' + out, 'text/markdown;charset=utf-8');
+    showToast('已导出 ' + pool.length + ' 条记录');
+    closeExport();
   }
 
   function exportJson(){
@@ -1986,10 +2584,118 @@ var AUTH = {
 
     $('#search').addEventListener('input', function(e){
       query = e.target.value.trim();
+      renderFilters();
       renderEntries();
     });
 
-    $('#exportBtn').addEventListener('click', exportMd);
+    // 单位筛选（当天范围内；再点一次取消）
+    $('#unitChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-unit]');
+      if(!b) return;
+      var v = b.getAttribute('data-unit');
+      unitFilter = (v === unitFilter) ? '' : v;
+      query = '';
+      $('#search').value = '';
+      renderFilters();
+      renderEntries();
+    });
+
+
+    // 单位 / 分类下拉
+    $('#unitCaret').addEventListener('click', function(e){
+      e.stopPropagation();
+      if($('#unitMenu').hidden) openMenu('unit'); else closeMenus();
+    });
+    $('#tagCaret').addEventListener('click', function(e){
+      e.stopPropagation();
+      if($('#tagMenu').hidden) openMenu('tag'); else closeMenus();
+    });
+    $('#unitInput').addEventListener('focus', function(){ openMenu('unit'); });
+    $('#tagInput').addEventListener('focus', function(){ openMenu('tag'); });
+    $('#unitInput').addEventListener('input', function(){ if(!$('#unitMenu').hidden) renderComboMenu('unit'); });
+    $('#tagInput').addEventListener('input', function(){ if(!$('#tagMenu').hidden) renderComboMenu('tag'); });
+    ['#unitInput','#tagInput'].forEach(function(sel){
+      $(sel).addEventListener('keydown', function(e){
+        if(e.key === 'Escape'){ closeMenus(); }
+        if(e.key === 'Enter'){
+          // 有唯一匹配时补全，否则直接关掉下拉
+          var kind = sel === '#unitInput' ? 'unit' : 'tag';
+          var menu = kind === 'unit' ? $('#unitMenu') : $('#tagMenu');
+          if(!menu.hidden){
+            var first = menu.querySelector('[data-pick]');
+            if(first && !$(sel).value.trim()){ $(sel).value = first.getAttribute('data-pick'); }
+            closeMenus();
+            e.preventDefault();
+          }
+        }
+      });
+    });
+    ['#unitMenu','#tagMenu'].forEach(function(sel){
+      var menu = $(sel);
+      menu.addEventListener('mousedown', function(e){
+        // 防止点菜单时输入框先失焦、菜单被收起
+        if(e.target.closest('[data-pick],[data-manage]')) e.preventDefault();
+      });
+      menu.addEventListener('click', function(e){
+        var pick = e.target.closest('[data-pick]');
+        var manage = e.target.closest('[data-manage]');
+        if(pick){
+          var v = pick.getAttribute('data-pick');
+          if(sel === '#unitMenu') $('#unitInput').value = v; else $('#tagInput').value = v;
+          closeMenus();
+        }else if(manage){
+          closeMenus();
+          openDict();
+        }
+      });
+    });
+    document.addEventListener('click', function(e){
+      if(!e.target.closest('.combo')) closeMenus();
+    });
+
+    // 单位 / 分类管理
+    $('#dictUnitAdd').addEventListener('click', function(){ addDictValue('unit', $('#dictUnitInput').value); });
+    $('#dictTagAdd').addEventListener('click', function(){ addDictValue('tag', $('#dictTagInput').value); });
+    ['#dictUnitInput','#dictTagInput'].forEach(function(sel){
+      $(sel).addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          addDictValue(sel === '#dictUnitInput' ? 'unit' : 'tag', $(sel).value);
+        }
+      });
+    });
+    $('#dictUnits').addEventListener('click', function(e){
+      var b = e.target.closest('[data-del-unit]');
+      if(b) delDictValue('unit', b.getAttribute('data-del-unit'));
+    });
+    $('#dictTags').addEventListener('click', function(e){
+      var b = e.target.closest('[data-del-tag]');
+      if(b) delDictValue('tag', b.getAttribute('data-del-tag'));
+    });
+    $('#dictDone').addEventListener('click', closeDict);
+    $('#dictModal').addEventListener('click', function(e){
+      if(e.target.getAttribute && e.target.getAttribute('data-close')) closeDict();
+    });
+
+    // 导出
+    $('#exportBtn').addEventListener('click', openExport);
+    $('#expCancel').addEventListener('click', closeExport);
+    $('#expOk').addEventListener('click', exportMd);
+    $('#expModal').addEventListener('click', function(e){
+      if(e.target.getAttribute && e.target.getAttribute('data-close')) closeExport();
+    });
+    $('#expUnits').addEventListener('click', function(e){
+      var b = e.target.closest('[data-eu]');
+      if(!b) return;
+      expUnit = b.getAttribute('data-eu');
+      renderExportOptions();
+    });
+    $('#expModal').querySelectorAll('.exp-quick .mini-chip').forEach(function(b){
+      b.addEventListener('click', function(){ applyRange(b.getAttribute('data-range')); });
+    });
+    ['#expFrom','#expTo'].forEach(function(sel){
+      $(sel).addEventListener('change', renderExportOptions);
+    });
     $('#backupBtn').addEventListener('click', exportJson);
     $('#importBtn').addEventListener('click', function(){ $('#importFile').click(); });
     $('#importFile').addEventListener('change', function(e){
@@ -2056,9 +2762,13 @@ var AUTH = {
     });
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape' && $('#loginModal').classList.contains('show')){ closeLogin(); return; }
+      if(e.key === 'Escape' && $('#expModal').classList.contains('show')){ closeExport(); return; }
+      if(e.key === 'Escape' && $('#dictModal').classList.contains('show')){ closeDict(); return; }
       if(e.key === 'Escape' && pendOpen){ closePend(); return; }
       if(pendOpen) return;
       if($('#loginModal').classList.contains('show')) return;
+      if($('#expModal').classList.contains('show')) return;
+      if($('#dictModal').classList.contains('show')) return;
       var t = e.target;
       var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
