@@ -490,6 +490,44 @@ a.note:hover{color:var(--accent)}
 }
 body.lock{overflow:hidden}
 
+/* ===================== 登录 / 只读 ===================== */
+.auth-btn[data-on="1"]{border-color:#bcd8c5;color:var(--green)}
+[data-theme="dark"] .auth-btn[data-on="1"]{border-color:#2b4a36}
+.ro-bar{display:flex;align-items:center;gap:12px;padding:13px 15px;margin-bottom:14px}
+.ro-icon{
+  width:32px;height:32px;border-radius:10px;flex:0 0 auto;
+  display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);
+}
+.ro-text{display:grid;gap:3px;min-width:0}
+.ro-text strong{font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.ro-text span{font-size:11.5px;color:var(--muted)}
+.ro-bar .primary-btn{margin-left:auto;flex:0 0 auto}
+body.ro .composer{display:none}
+body.ro .entry-actions{display:none}
+body.ro .pill{pointer-events:none;cursor:default}
+body.ro #importBtn{display:none}
+body.ro .pend-item .pi-act{display:none}
+body.ro .pend-item{cursor:default}
+
+.dlg{
+  position:relative;width:100%;max-width:380px;padding:22px 22px 18px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 26px 70px -26px rgba(12,16,30,.6);
+  animation:panelIn .18s cubic-bezier(.2,.9,.3,1) both;
+}
+.dlg h3{margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
+.dlg-sub{margin:6px 0 16px;font-size:11.5px;line-height:1.75;color:var(--muted)}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field span{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.field input{
+  height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg-soft);color:var(--ink);font-size:13.5px;
+  font-family:inherit;outline:0;transition:.15s;
+}
+.field input:focus{border-color:#c3cdf7;background:var(--card)}
+.dlg-msg{margin:0;min-height:16px;font-size:11.5px;color:var(--danger);line-height:1.6}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
 /* ===================== 响应式 ===================== */
 @media (max-width:920px){
   .layout{grid-template-columns:1fr}
@@ -520,13 +558,17 @@ body.lock{overflow:hidden}
   .pend-list{padding:10px 10px 6px}
   .pend-foot{padding:10px 16px}
   .pend-item{gap:9px;padding:10px 8px}
+  .dlg{max-width:none;border-radius:18px 18px 0 0;padding:20px 18px 16px}
+  .ro-bar{gap:10px;padding:12px 13px}
+  .ro-bar .primary-btn{padding:0 14px}
+  .auth-btn span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (hover:none){
   .entry-actions{opacity:1}
 }
 </style>
 </head>
-<body>
+<body class="ro">
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -548,6 +590,10 @@ body.lock{overflow:hidden}
       <button class="ghost-btn" id="exportBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
         <span>导出</span>
+      </button>
+      <button class="ghost-btn auth-btn" id="authBtn" data-on="0" title="登录后才能新增 / 修改 / 删除记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+        <span id="authText">登录</span>
       </button>
       <button class="icon-btn" id="themeBtn" aria-label="切换主题">☾</button>
     </div>
@@ -574,6 +620,17 @@ body.lock{overflow:hidden}
 
     <!-- ===== 主栏 ===== -->
     <div class="main-col">
+
+      <section class="card ro-bar" id="roBar" hidden>
+        <div class="ro-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+        </div>
+        <div class="ro-text">
+          <strong>只读浏览</strong>
+          <span>未登录可以查看全部记录，登录后才能新增、编辑和删除</span>
+        </div>
+        <button class="primary-btn" id="roLogin">登录</button>
+      </section>
 
       <section class="pend-banner" id="pendBanner" data-overdue="0" hidden>
         <div class="pb-icon">
@@ -691,6 +748,21 @@ body.lock{overflow:hidden}
   </section>
 </div>
 
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-mask" data-close="1"></div>
+  <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <h3 id="lgTitle">登录后可编辑</h3>
+    <p class="dlg-sub" id="lgTip">账号沿用班级管理台（pwd.json），未登录只能查看。</p>
+    <label class="field"><span>用户名</span><input type="text" id="lgUser" autocomplete="username" spellcheck="false"></label>
+    <label class="field"><span>密码</span><input type="password" id="lgPass" autocomplete="current-password"></label>
+    <p class="dlg-msg" id="lgMsg"></p>
+    <div class="dlg-foot">
+      <button class="ghost-btn" id="lgCancel">取消</button>
+      <button class="primary-btn" id="lgOk">登录</button>
+    </div>
+  </section>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
@@ -709,8 +781,20 @@ var CONFIG = {
   path: 'work.json',
   branch: 'master',
   token: '28fab31707bf1e7c70bcfa8cce21f02e',
-  passphrase: 'hyrz-worklog-2026',   // 加密口令，改完旧密文就解不开了
+  passphrase: '',   // 加密用的密钥材料，启动时从 school 仓库 pwd.json 的 work.key 读取（SHA-256 指纹，非明文口令）
   iterations: 120000
+};
+
+/**
+ * 登录校验用的管理员文件（与班级管理台共用同一份 pwd.json）
+ * 未登录只能查看，登录后才能新增 / 修改 / 删除。
+ */
+var AUTH = {
+  owner: 'fncl957',
+  repo: 'school',
+  path: 'pwd.json',
+  branch: 'master',
+  token: 'bb9f386c0d9e74a479c24d7fda658400'
 };
 
 (function(){
@@ -962,6 +1046,7 @@ var CONFIG = {
 
   // 拉取远端 → 合并 → 落本地；返回本地是否有待上传的改动
   function pullMerge(){
+    if(!CONFIG.passphrase) return Promise.reject(new Error('缺少加密口令'));
     return remoteGet().then(function(meta){
       return parseRemote(meta).then(function(remote){
         var merged = mergeStates(state, remote);
@@ -978,6 +1063,7 @@ var CONFIG = {
 
   function pushOnly(){
     if(pushing) return Promise.resolve();
+    if(!CONFIG.passphrase){ setSync('error', '缺少口令'); return Promise.resolve(); }
     pushing = true;
     setSync('busy', '同步中…');
     var payload;
@@ -1004,6 +1090,11 @@ var CONFIG = {
   // 手动 / 启动时的完整同步：先拉再推，冲突时重取 sha 再推一次
   function syncNow(silent){
     if(pushing) return Promise.resolve();
+    if(!CONFIG.passphrase){
+      setSync('error', '缺少口令');
+      if(!silent) showToast('没取到加密口令，无法同步');
+      return Promise.resolve();
+    }
     pushing = true;
     setSync('busy', '同步中…');
     var payload;
@@ -1044,6 +1135,7 @@ var CONFIG = {
   }
 
   function afterChange(){
+    if(!admin){ renderAll(); return; }
     saveLocal();
     schedulePush();
     renderAll();
@@ -1378,6 +1470,7 @@ var CONFIG = {
   }
 
   function markPendDone(id){
+    if(!guardEdit()) return;
     var r = findRecord(id);
     if(!r) return;
     r.status = 'done';
@@ -1429,6 +1522,179 @@ var CONFIG = {
     });
   }
 
+  /* ===================== 登录校验（沿用 pwd.json） ===================== */
+  var AUTH_SS = 'worklog.admin';
+  var admin = '';
+  var admins = [];
+  var adminsOk = false;   // pwd.json 是否成功读到（网络失败时不要把已登录的人踢下线）
+  var keyReady = false;   // 是否已从 pwd.json 取到加密口令
+
+  // pwd.json 里的加密密钥材料：work.key（口令的 SHA-256 指纹）/ key / encKey
+  // 注意：这里读到的值直接作为 PBKDF2 的输入，不是明文口令
+  function applySecret(raw){
+    var p = '';
+    if(raw && typeof raw === 'object'){
+      if(raw.work && typeof raw.work === 'object'){
+        p = raw.work.key || raw.work.encKey || raw.work.secret || '';
+      }
+      if(!p) p = raw.key || raw.encKey || raw.workKey || '';
+    }
+    p = String(p || '').trim();
+    if(p){
+      CONFIG.passphrase = p;
+      keyReady = true;
+    }
+    return !!p;
+  }
+
+  function sha256Hex(text){
+    if(!subtle) return Promise.resolve('');
+    return subtle.digest('SHA-256', new TextEncoder().encode(String(text))).then(function(buf){
+      var b = new Uint8Array(buf), s = '';
+      for(var i=0;i<b.length;i++) s += ('0' + b[i].toString(16)).slice(-2);
+      return s;
+    });
+  }
+
+  function pwdUrl(){
+    return 'https://gitee.com/api/v5/repos/' + AUTH.owner + '/' + AUTH.repo + '/contents/' + encodeURIComponent(AUTH.path);
+  }
+
+  // 兼容 {users:[{name,hash}]} / [...] / {name:secret} 几种写法
+  function parseAdmins(raw){
+    var out = [];
+    function add(name, secret){
+      name = String(name == null ? '' : name).trim();
+      secret = String(secret == null ? '' : secret).trim();
+      if(!name || !secret) return;
+      if(!out.some(function(x){ return x.name.toLowerCase() === name.toLowerCase(); })){
+        out.push({ name:name, secret:secret });
+      }
+    }
+    function one(o){
+      if(!o || typeof o !== 'object') return;
+      add(o.name || o.user || o.username, o.hash || o.pass || o.pwd || o.password || o.secret);
+    }
+    if(Array.isArray(raw)) raw.forEach(one);
+    else if(raw && typeof raw === 'object'){
+      if(Array.isArray(raw.users)) raw.users.forEach(one);
+      else if(raw.users && typeof raw.users === 'object'){
+        Object.keys(raw.users).forEach(function(k){ add(k, raw.users[k]); });
+      }else if(raw.name || raw.user || raw.username) one(raw);
+      else Object.keys(raw).forEach(function(k){ if(typeof raw[k] === 'string') add(k, raw[k]); });
+    }
+    return out;
+  }
+
+  function loadAdmins(){
+    var url = pwdUrl() + '?ref=' + encodeURIComponent(AUTH.branch) +
+      '&access_token=' + encodeURIComponent(AUTH.token) + '&_=' + Date.now();
+    return fetch(url, { cache:'no-store' }).then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(j){
+      admins = [];
+      adminsOk = true;
+      if(!j || !j.content) return;
+      var raw = null;
+      try{ raw = JSON.parse(b642str(j.content)); }catch(e){ raw = null; }
+      admins = parseAdmins(raw);
+      applySecret(raw);
+    }).catch(function(err){
+      admins = [];
+      adminsOk = false;
+      console.warn('[auth]', err && err.message ? err.message : err);
+    });
+  }
+
+  function verifyAdmin(name, pwd){
+    var nm = String(name || '').trim().toLowerCase();
+    var u = admins.filter(function(x){ return x.name.toLowerCase() === nm; })[0];
+    if(!u) return Promise.resolve(false);
+    if(/^[0-9a-f]{64}$/i.test(u.secret)){
+      return sha256Hex(pwd).then(function(h){ return !!h && h.toLowerCase() === u.secret.toLowerCase(); });
+    }
+    return Promise.resolve(u.secret === String(pwd));
+  }
+
+  function renderAuth(){
+    var on = !!admin;
+    document.body.classList.toggle('ro', !on);
+    var btn = $('#authBtn');
+    if(btn){
+      btn.setAttribute('data-on', on ? '1' : '0');
+      btn.title = on ? ('已登录：' + admin + '，点击退出') : '登录后才能新增 / 修改 / 删除记录';
+    }
+    var t = $('#authText');
+    if(t) t.textContent = on ? admin : '登录';
+    var bar = $('#roBar');
+    if(bar) bar.hidden = on;
+  }
+
+  function openLogin(tip){
+    $('#lgMsg').textContent = '';
+    $('#lgTip').textContent = tip || '账号沿用班级管理台（pwd.json），未登录只能查看。';
+    $('#lgUser').value = admins.length === 1 ? admins[0].name : (admin || '');
+    $('#lgPass').value = '';
+    var m = $('#loginModal');
+    m.classList.add('show');
+    m.setAttribute('aria-hidden','false');
+    document.body.classList.add('lock');
+    setTimeout(function(){
+      var el = admins.length === 1 ? $('#lgPass') : $('#lgUser');
+      if(el) el.focus();
+    }, 70);
+  }
+
+  function closeLogin(){
+    var m = $('#loginModal');
+    m.classList.remove('show');
+    m.setAttribute('aria-hidden','true');
+    document.body.classList.remove('lock');
+  }
+
+  function doLogin(){
+    var n = $('#lgUser').value.trim(), p = $('#lgPass').value;
+    if(!n || !p){ $('#lgMsg').textContent = '请输入用户名和密码'; return; }
+    if(!subtle){ $('#lgMsg').textContent = '当前环境不支持密码校验，请用 https 打开'; return; }
+    $('#lgMsg').textContent = '';
+    var okBtn = $('#lgOk');
+    okBtn.disabled = true;
+    var gate = admins.length ? Promise.resolve() : loadAdmins();
+    gate.then(function(){
+      if(!admins.length){ $('#lgMsg').textContent = '没读到 pwd.json 里的账号，检查网络或令牌'; return; }
+      return verifyAdmin(n, p).then(function(pass){
+        if(!pass){ $('#lgMsg').textContent = '用户名或密码不对'; return; }
+        admin = n;
+        try{ sessionStorage.setItem(AUTH_SS, n); }catch(e){}
+        closeLogin();
+        renderAuth();
+        renderAll();
+        showToast('已登录 · ' + n);
+        setTimeout(function(){ var ta = $('#input'); if(ta) ta.focus(); }, 100);
+      });
+    }).catch(function(){
+      $('#lgMsg').textContent = '校验失败，请重试';
+    }).then(function(){
+      okBtn.disabled = false;
+    });
+  }
+
+  function doLogout(){
+    admin = '';
+    try{ sessionStorage.removeItem(AUTH_SS); }catch(e){}
+    renderAuth();
+    renderAll();
+    showToast('已退出，当前只读');
+  }
+
+  function guardEdit(){
+    if(admin) return true;
+    showToast('请先登录再操作');
+    openLogin('这项操作需要登录。账号与班级管理台一致。');
+    return false;
+  }
+
   function renderAll(){
     renderHero();
     renderEntries();
@@ -1462,6 +1728,7 @@ var CONFIG = {
   }
 
   function addRecord(){
+    if(!guardEdit()) return;
     var ta = $('#input');
     var text = ta.value.trim();
     if(!text){
@@ -1504,6 +1771,7 @@ var CONFIG = {
   }
 
   function startEdit(id, textEl){
+    if(!guardEdit()) return;
     var r = findRecord(id);
     if(!r) return;
     var ta = document.createElement('textarea');
@@ -1534,6 +1802,7 @@ var CONFIG = {
   }
 
   function askDelete(id, btn){
+    if(!guardEdit()) return;
     if(pendingDel === id){
       state.records = state.records.filter(function(r){ return r.id !== id; });
       state.deleted[id] = Date.now();
@@ -1567,6 +1836,7 @@ var CONFIG = {
     if(act === 'del'){ askDelete(id, btn); return; }
 
     if(act === 'cycle'){
+      if(!guardEdit()) return;
       r.status = CYCLE[(CYCLE.indexOf(r.status)+1) % CYCLE.length];
       r.updatedAt = Date.now();
       saveLocal();
@@ -1617,6 +1887,7 @@ var CONFIG = {
   }
 
   function importJson(file){
+    if(!guardEdit()) return;
     var reader = new FileReader();
     reader.onload = function(){
       var items;
@@ -1729,6 +2000,22 @@ var CONFIG = {
     $('#themeBtn').addEventListener('click', toggleTheme);
     $('#syncChip').addEventListener('click', function(){ syncNow(false); });
 
+    // 登录 / 退出
+    $('#authBtn').addEventListener('click', function(){
+      if(admin) doLogout(); else openLogin();
+    });
+    $('#roLogin').addEventListener('click', function(){ openLogin('登录后即可新增、编辑和删除记录。'); });
+    $('#lgCancel').addEventListener('click', closeLogin);
+    $('#lgOk').addEventListener('click', doLogin);
+    $('#loginModal').addEventListener('click', function(e){
+      if(e.target.getAttribute && e.target.getAttribute('data-close')) closeLogin();
+    });
+    ['#lgUser','#lgPass'].forEach(function(sel){
+      $(sel).addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); doLogin(); }
+      });
+    });
+
     // 待办总览
     $('#pendBtn').addEventListener('click', openPend);
     $('#pbOpen').addEventListener('click', openPend);
@@ -1768,8 +2055,10 @@ var CONFIG = {
       setDate(ds);
     });
     document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && $('#loginModal').classList.contains('show')){ closeLogin(); return; }
       if(e.key === 'Escape' && pendOpen){ closePend(); return; }
       if(pendOpen) return;
+      if($('#loginModal').classList.contains('show')) return;
       var t = e.target;
       var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1780,9 +2069,17 @@ var CONFIG = {
     });
 
     // 网络恢复 / 切回页面时补一次同步
-    window.addEventListener('online', function(){ if(sync.state !== 'ok') syncNow(true); });
+    window.addEventListener('online', function(){
+      if(!keyReady){
+        loadAdmins().then(function(){ if(keyReady) syncNow(true); });
+        return;
+      }
+      if(sync.state !== 'ok') syncNow(true);
+    });
     document.addEventListener('visibilitychange', function(){
-      if(document.visibilityState === 'visible' && Date.now() - lastPullAt > 60000) syncNow(true);
+      if(document.visibilityState !== 'visible') return;
+      if(!keyReady){ loadAdmins().then(function(){ if(keyReady && !lastPullAt) syncNow(true); }); return; }
+      if(Date.now() - lastPullAt > 60000) syncNow(true);
     });
     window.addEventListener('beforeunload', function(){
       if(sync.state === 'dirty'){ saveLocal(); }
@@ -1794,12 +2091,35 @@ var CONFIG = {
   var savedTheme = null;
   try{ savedTheme = localStorage.getItem('worklog.theme'); }catch(e){}
   applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+  // 恢复本标签页的登录状态（关掉标签就失效）
+  try{ admin = sessionStorage.getItem(AUTH_SS) || ''; }catch(e){ admin = ''; }
+
   bind();
+  renderAuth();
   renderAll();
   autoGrow($('#input'));
 
-  // 首屏先显示本地缓存，再与 Gitee 对齐
-  setTimeout(function(){ syncNow(true); }, 200);
+  // 拉 pwd.json：会话里的账号若已被移除，退回只读
+  loadAdmins().then(function(){
+    if(adminsOk && admin && !admins.some(function(u){ return u.name.toLowerCase() === admin.toLowerCase(); })){
+      admin = '';
+      try{ sessionStorage.removeItem(AUTH_SS); }catch(e){}
+      showToast('账号已失效，退回只读');
+    }
+    renderAuth();
+    renderAll();
+
+    // 拿到 pwd.json 里的口令后，再与 Gitee 对齐（口令没到就不同步，避免把密文写坏）
+    if(keyReady){
+      setTimeout(function(){ syncNow(true); }, 60);
+    }else if(navigator.onLine === false){
+      setSync('error', '离线');
+    }else{
+      setSync('error', '缺少口令');
+      showToast('没取到加密口令（pwd.json），暂时不能与 Gitee 同步');
+    }
+  });
 })();
 </script>
 </body>
