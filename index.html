@@ -374,6 +374,122 @@ a.note:hover{color:var(--accent)}
 .shake{animation:shake .38s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 
+/* ===================== 待办总览 ===================== */
+.pend-btn{position:relative}
+.pend-num{
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:11px;font-weight:600;display:inline-grid;place-items:center;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.pend-num.zero{display:none}
+.pend-btn[data-overdue="1"]{border-color:#f0cccc}
+.pend-btn[data-overdue="1"] .pend-num{background:#fdeaea;color:var(--danger)}
+[data-theme="dark"] .pend-btn[data-overdue="1"]{border-color:#5a2c2c}
+[data-theme="dark"] .pend-btn[data-overdue="1"] .pend-num{background:#3a1a1a}
+
+.pend-banner{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:14px;padding:11px 14px;
+  border-radius:14px;border:1px solid #f2e3c8;
+  background:linear-gradient(100deg,#fffaf1,#fffdf9);
+  box-shadow:0 1px 2px rgba(18,24,40,.03);
+  animation:fadeUp .24s ease both;
+}
+[data-theme="dark"] .pend-banner{background:linear-gradient(100deg,#241d13,#1a1a18);border-color:#3c3325}
+.pend-banner[data-overdue="1"]{border-color:#f2cccc;background:linear-gradient(100deg,#fff6f6,#fffafa)}
+[data-theme="dark"] .pend-banner[data-overdue="1"]{background:linear-gradient(100deg,#261718,#1d1719);border-color:#4a2727}
+.pb-icon{
+  width:30px;height:30px;border-radius:10px;flex:0 0 auto;
+  display:grid;place-items:center;background:var(--amber-soft);color:var(--amber);
+}
+.pend-banner[data-overdue="1"] .pb-icon{background:#fdeaea;color:var(--danger)}
+[data-theme="dark"] .pend-banner[data-overdue="1"] .pb-icon{background:#3a1a1a}
+.pb-text{min-width:0;display:grid;gap:3px}
+.pb-text strong{font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.pb-text span{font-size:11.5px;color:var(--muted)}
+.pb-open{
+  margin-left:auto;flex:0 0 auto;height:30px;padding:0 13px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+  font-size:12px;transition:.15s;
+}
+.pb-open:hover{border-color:var(--accent);color:var(--accent)}
+
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.show{display:flex}
+.modal-mask{
+  position:absolute;inset:0;background:rgba(16,20,30,.42);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  animation:fadeIn .18s ease both;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pend-panel{
+  position:relative;width:100%;max-width:680px;max-height:min(82vh,760px);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 26px 70px -26px rgba(12,16,30,.6);
+  animation:panelIn .2s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.pend-head{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 10px}
+.pend-head h3{margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
+.pend-sum{margin:5px 0 0;font-size:11.5px;color:var(--muted)}
+.pend-head .icon-btn{margin-left:auto;flex:0 0 auto;font-size:12px;color:var(--muted)}
+.pend-filters{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 12px;border-bottom:1px solid var(--line)}
+.pf{
+  height:28px;padding:0 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--ink-2);
+  font-size:12px;display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.pf em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf:hover{border-color:#c9d3f5}
+.pf.active{background:var(--accent-soft);border-color:#c9d3f5;color:var(--accent)}
+.pf.active em{color:var(--accent)}
+.pend-list{flex:1 1 auto;overflow-y:auto;padding:12px 14px 8px}
+.pend-group{
+  display:flex;align-items:center;gap:7px;margin:6px 6px 8px;
+  font-size:10.5px;font-weight:600;letter-spacing:1.4px;color:var(--muted);
+}
+.pend-group span{font-weight:500;letter-spacing:0;opacity:.75}
+.pend-item{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;
+  padding:11px 12px;border-radius:12px;border:1px solid transparent;
+  cursor:pointer;transition:background .15s,border-color .15s;
+  animation:fadeUp .2s ease both;
+}
+.pend-item + .pend-item{margin-top:2px}
+.pend-item:hover{background:var(--bg-soft);border-color:var(--line)}
+.pend-item:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pi-pill{font-size:11px;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.pi-pill.todo{background:var(--amber-soft);color:var(--amber)}
+.pi-pill.doing{background:var(--accent-soft);color:var(--accent)}
+.pi-body{min-width:0}
+.pi-text{
+  margin:0;font-size:13.5px;line-height:1.62;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:pre-wrap;word-break:break-word;
+}
+.pi-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:11px;color:var(--muted)}
+.pi-flag{font-style:normal;padding:1px 7px;border-radius:6px;font-size:10.5px}
+.pi-flag.od{background:#fdeaea;color:var(--danger)}
+[data-theme="dark"] .pi-flag.od{background:#3a1a1a}
+.pi-flag.stale{background:var(--amber-soft);color:var(--amber)}
+.pi-flag.later{background:var(--bg-soft);color:var(--muted)}
+.pi-act{
+  flex:0 0 auto;height:28px;padding:0 10px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  font-size:11.5px;transition:.15s;
+}
+.pi-act:hover{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.pend-empty{padding:44px 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
+.pend-empty strong{display:block;color:var(--ink);font-size:14px;margin-bottom:5px;letter-spacing:.3px}
+.pend-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 20px;border-top:1px solid var(--line);background:var(--bg-soft);
+  font-size:11px;color:var(--muted);
+}
+body.lock{overflow:hidden}
+
 /* ===================== 响应式 ===================== */
 @media (max-width:920px){
   .layout{grid-template-columns:1fr}
@@ -394,6 +510,16 @@ a.note:hover{color:var(--accent)}
   .search input, .search input:focus{width:100%}
   .sync-chip span{display:none}
   .sync-chip{padding:0 10px}
+  .pend-btn .pend-label{display:none}
+  .pend-banner{padding:10px 12px;gap:10px}
+  .pb-text strong{font-size:13px}
+  .modal{padding:0;align-items:flex-end}
+  .pend-panel{max-height:88vh;border-radius:18px 18px 0 0}
+  .pend-head{padding:16px 16px 10px}
+  .pend-filters{padding:0 16px 11px}
+  .pend-list{padding:10px 10px 6px}
+  .pend-foot{padding:10px 16px}
+  .pend-item{gap:9px;padding:10px 8px}
 }
 @media (hover:none){
   .entry-actions{opacity:1}
@@ -413,6 +539,11 @@ a.note:hover{color:var(--accent)}
     <div class="top-actions">
       <button class="sync-chip" id="syncChip" data-state="idle" title="点击立即与 Gitee 同步">
         <i class="sync-dot"></i><span id="syncText">未同步</span>
+      </button>
+      <button class="ghost-btn pend-btn" id="pendBtn" data-overdue="0" title="查看全部待办与进行中的工作（快捷键 T）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h7"/><path d="m3.5 6 1.4 1.4L7.5 4.8"/><path d="m3.5 12 1.4 1.4L7.5 10.8"/></svg>
+        <span class="pend-label">待办</span>
+        <span class="pend-num zero" id="pendNum">0</span>
       </button>
       <button class="ghost-btn" id="exportBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
@@ -443,6 +574,17 @@ a.note:hover{color:var(--accent)}
 
     <!-- ===== 主栏 ===== -->
     <div class="main-col">
+
+      <section class="pend-banner" id="pendBanner" data-overdue="0" hidden>
+        <div class="pb-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a5.5 5.5 0 0 0-5.5 5.5c0 4-1.5 5.5-1.5 5.5h14s-1.5-1.5-1.5-5.5A5.5 5.5 0 0 0 12 3.5z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>
+        </div>
+        <div class="pb-text">
+          <strong id="pbTitle">还有 0 件没收尾</strong>
+          <span id="pbSub">待办 0 · 进行中 0</span>
+        </div>
+        <button class="pb-open" id="pbOpen">查看全部</button>
+      </section>
 
       <section class="card composer">
         <textarea id="input" rows="3" placeholder="今天做了什么？比如：完成结算模块重构，修复重复扣款的问题…"></textarea>
@@ -529,6 +671,25 @@ a.note:hover{color:var(--accent)}
     </aside>
   </div>
 </main>
+
+<div class="modal" id="pendModal" aria-hidden="true">
+  <div class="modal-mask" data-close="1"></div>
+  <section class="pend-panel" role="dialog" aria-modal="true" aria-labelledby="pendTitle">
+    <div class="pend-head">
+      <div>
+        <h3 id="pendTitle">待办总览</h3>
+        <p class="pend-sum" id="pendSum">待办 0 · 进行中 0</p>
+      </div>
+      <button class="icon-btn" id="pendClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="pend-filters" id="pendFilters"></div>
+    <div class="pend-list" id="pendList"></div>
+    <div class="pend-foot">
+      <span>点条目跳到那天 · 按 Esc 关闭</span>
+      <button class="link-btn" id="pendCopy">复制清单</button>
+    </div>
+  </section>
+</div>
 
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -1049,6 +1210,225 @@ var CONFIG = {
     }).join('');
   }
 
+  /* ===================== 待办总览（一键查看全部未完成） ===================== */
+  var pendFilter = 'all';
+  var pendOpen = false;
+
+  // 某天距今天数：正数=已过去
+  function daysAgo(ds){
+    var a = parseDate(ds), b = new Date();
+    a.setHours(0,0,0,0);
+    b.setHours(0,0,0,0);
+    return Math.round((b - a) / 86400000);
+  }
+
+  function pendItems(){
+    var out = [];
+    state.records.forEach(function(r){
+      if(r.status !== 'todo' && r.status !== 'doing') return;
+      var gone = daysAgo(r.date);
+      out.push({
+        r: r,
+        gone: gone,
+        overdue: (r.status === 'todo' && gone > 0),
+        stale: (r.status === 'doing' && gone > 0),
+        later: gone < 0
+      });
+    });
+    out.sort(function(a,b){
+      // 逾期 → 待办 → 进行中；同组内越早越靠前
+      var ga = a.overdue ? 0 : (a.r.status === 'todo' ? 1 : 2);
+      var gb = b.overdue ? 0 : (b.r.status === 'todo' ? 1 : 2);
+      if(ga !== gb) return ga - gb;
+      if(a.r.date !== b.r.date) return a.r.date < b.r.date ? -1 : 1;
+      return String(a.r.time||'').localeCompare(String(b.r.time||''));
+    });
+    return out;
+  }
+
+  function pendStats(list){
+    var s = { todo:0, doing:0, od:0, total:list.length };
+    list.forEach(function(it){
+      if(it.r.status === 'todo') s.todo++;
+      else s.doing++;
+      if(it.overdue) s.od++;
+    });
+    return s;
+  }
+
+  function renderPendBadge(){
+    var list = pendItems(), s = pendStats(list);
+    var btn = $('#pendBtn'), num = $('#pendNum');
+    if(!btn || !num) return;
+    num.textContent = s.total;
+    num.className = 'pend-num' + (s.total ? '' : ' zero');
+    btn.setAttribute('data-overdue', s.od ? '1' : '0');
+    btn.title = s.total
+      ? '待办 ' + s.todo + ' · 进行中 ' + s.doing + (s.od ? ' · 逾期 ' + s.od : '') + '（快捷键 T）'
+      : '暂无未完成的事（快捷键 T）';
+
+    var banner = $('#pendBanner');
+    if(banner){
+      if(!s.total){ banner.hidden = true; }
+      else{
+        banner.hidden = false;
+        banner.setAttribute('data-overdue', s.od ? '1' : '0');
+        $('#pbTitle').textContent = s.od
+          ? ('有 ' + s.od + ' 项已经逾期')
+          : ('还有 ' + s.total + ' 件没收尾');
+        $('#pbSub').textContent = '待办 ' + s.todo + ' · 进行中 ' + s.doing + (s.od ? ' · 逾期 ' + s.od : '');
+      }
+    }
+
+    var base = '工作日志 · 每日记录';
+    document.title = s.total ? '(' + s.total + ') ' + base : base;
+  }
+
+  function pendItemHTML(it){
+    var r = it.r, st = r.status;
+    var meta = esc(cnDate(r.date));
+    if(r.tag) meta += '<span class="sp">·</span>' + esc(r.tag);
+    var flag = '';
+    if(it.overdue) flag = '<em class="pi-flag od">逾期 ' + it.gone + ' 天</em>';
+    else if(it.stale) flag = '<em class="pi-flag stale">挂了 ' + it.gone + ' 天</em>';
+    else if(it.later) flag = '<em class="pi-flag later">还有 ' + (-it.gone) + ' 天</em>';
+
+    return '<article class="pend-item" data-id="' + esc(r.id) + '" data-date="' + esc(r.date) + '" tabindex="0">'
+      + '<span class="pi-pill ' + st + '">' + STATUS[st] + '</span>'
+      + '<div class="pi-body">'
+      +   '<p class="pi-text">' + esc(r.text) + '</p>'
+      +   '<div class="pi-meta">' + meta + flag + '</div>'
+      + '</div>'
+      + '<button class="pi-act" data-act="done" title="标记为已完成">完成</button>'
+      + '</article>';
+  }
+
+  function renderPendBody(){
+    var list = pendItems(), s = pendStats(list);
+    $('#pendSum').textContent = s.total
+      ? ('待办 ' + s.todo + ' · 进行中 ' + s.doing + (s.od ? ' · 逾期 ' + s.od : ''))
+      : '当前没有未完成的事';
+
+    var chips = [
+      { k:'all', label:'全部', n:s.total },
+      { k:'todo', label:'待办', n:s.todo },
+      { k:'doing', label:'进行中', n:s.doing },
+      { k:'od', label:'逾期', n:s.od }
+    ];
+    $('#pendFilters').innerHTML = chips.filter(function(c){
+      return !(c.k === 'od' && !c.n);
+    }).map(function(c){
+      return '<button class="pf' + (pendFilter === c.k ? ' active' : '') + '" data-filter="' + c.k + '">'
+        + c.label + '<em>' + c.n + '</em></button>';
+    }).join('');
+
+    var show = list.filter(function(it){
+      if(pendFilter === 'todo') return it.r.status === 'todo';
+      if(pendFilter === 'doing') return it.r.status === 'doing';
+      if(pendFilter === 'od') return it.overdue;
+      return true;
+    });
+
+    var box = $('#pendList');
+    if(!show.length){
+      box.innerHTML = '<div class="pend-empty"><strong>' + (list.length ? '这一类已经清空' : '没有待办，都清完了') + '</strong>'
+        + (list.length ? '换个筛选看看其他未完成的事。' : '在输入框里把状态选成「待办」或「进行中」，就会出现在这里。')
+        + '</div>';
+      return;
+    }
+
+    if(pendFilter !== 'all'){
+      box.innerHTML = show.map(pendItemHTML).join('');
+      return;
+    }
+
+    var groups = [
+      { label:'已逾期', items: show.filter(function(it){ return it.overdue; }) },
+      { label:'待办', items: show.filter(function(it){ return it.r.status === 'todo' && !it.overdue; }) },
+      { label:'进行中', items: show.filter(function(it){ return it.r.status === 'doing'; }) }
+    ];
+    var html = '';
+    groups.forEach(function(g){
+      if(!g.items.length) return;
+      html += '<p class="pend-group">' + g.label + '<span>' + g.items.length + '</span></p>'
+        + g.items.map(pendItemHTML).join('');
+    });
+    box.innerHTML = html;
+  }
+
+  function openPend(){
+    pendOpen = true;
+    pendFilter = 'all';
+    renderPendBody();
+    var m = $('#pendModal');
+    m.classList.add('show');
+    m.setAttribute('aria-hidden','false');
+    document.body.classList.add('lock');
+    setTimeout(function(){ var b = $('#pendClose'); if(b) b.focus(); }, 30);
+  }
+
+  function closePend(){
+    if(!pendOpen) return;
+    pendOpen = false;
+    var m = $('#pendModal');
+    m.classList.remove('show');
+    m.setAttribute('aria-hidden','true');
+    document.body.classList.remove('lock');
+    var b = $('#pendBtn'); if(b) b.focus();
+  }
+
+  function markPendDone(id){
+    var r = findRecord(id);
+    if(!r) return;
+    r.status = 'done';
+    r.updatedAt = Date.now();
+    afterChange();
+    showToast('已标记完成');
+  }
+
+  function copyText(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(txt).catch(function(){ return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+  function legacyCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    ta.remove();
+    return true;
+  }
+
+  function copyPendList(){
+    var list = pendItems();
+    if(!list.length){ showToast('没有待办可以复制'); return; }
+    var d = new Date();
+    var out = '【待办总览】' + fmt(d) + ' ' + WEEK[d.getDay()] + '\n';
+    [
+      { label:'已逾期', items: list.filter(function(it){ return it.overdue; }) },
+      { label:'待办', items: list.filter(function(it){ return it.r.status === 'todo' && !it.overdue; }) },
+      { label:'进行中', items: list.filter(function(it){ return it.r.status === 'doing'; }) }
+    ].forEach(function(g){
+      if(!g.items.length) return;
+      out += '\n' + g.label + '（' + g.items.length + '）\n';
+      g.items.forEach(function(it){
+        var dd = parseDate(it.r.date);
+        out += '- ' + pad(dd.getMonth()+1) + '/' + pad(dd.getDate()) + ' '
+          + (it.r.tag ? '#' + it.r.tag + ' ' : '')
+          + it.r.text.replace(/\n/g, ' ')
+          + (it.overdue ? '（逾期 ' + it.gone + ' 天）' : (it.stale ? '（挂了 ' + it.gone + ' 天）' : ''))
+          + '\n';
+      });
+    });
+    copyText(out).then(function(){
+      showToast('清单已复制');
+    });
+  }
+
   function renderAll(){
     renderHero();
     renderEntries();
@@ -1056,6 +1436,8 @@ var CONFIG = {
     renderStats();
     renderArchive();
     renderTags();
+    renderPendBadge();
+    if(pendOpen) renderPendBody();
   }
 
   /* ===================== 交互 ===================== */
@@ -1190,6 +1572,8 @@ var CONFIG = {
       saveLocal();
       schedulePush();
       renderEntries();
+      renderPendBadge();
+      if(pendOpen) renderPendBody();
       return;
     }
 
@@ -1344,6 +1728,56 @@ var CONFIG = {
     });
     $('#themeBtn').addEventListener('click', toggleTheme);
     $('#syncChip').addEventListener('click', function(){ syncNow(false); });
+
+    // 待办总览
+    $('#pendBtn').addEventListener('click', openPend);
+    $('#pbOpen').addEventListener('click', openPend);
+    $('#pendClose').addEventListener('click', closePend);
+    $('#pendCopy').addEventListener('click', copyPendList);
+    $('#pendModal').addEventListener('click', function(e){
+      if(e.target.getAttribute && e.target.getAttribute('data-close')) closePend();
+    });
+    $('#pendFilters').addEventListener('click', function(e){
+      var b = e.target.closest('[data-filter]');
+      if(!b) return;
+      pendFilter = b.getAttribute('data-filter');
+      renderPendBody();
+    });
+    $('#pendList').addEventListener('click', function(e){
+      var item = e.target.closest('.pend-item');
+      if(!item) return;
+      var act = e.target.closest('[data-act]');
+      if(act && act.getAttribute('data-act') === 'done'){
+        markPendDone(item.getAttribute('data-id'));
+        return;
+      }
+      var ds = item.getAttribute('data-date');
+      closePend();
+      setDate(ds);
+      var head = document.querySelector('.list-head');
+      if(head) head.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    $('#pendList').addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('[data-act]')) return;
+      var item = e.target.closest('.pend-item');
+      if(!item) return;
+      e.preventDefault();
+      var ds = item.getAttribute('data-date');
+      closePend();
+      setDate(ds);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && pendOpen){ closePend(); return; }
+      if(pendOpen) return;
+      var t = e.target;
+      var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if(e.key === 't' || e.key === 'T'){
+        e.preventDefault();
+        openPend();
+      }
+    });
 
     // 网络恢复 / 切回页面时补一次同步
     window.addEventListener('online', function(){ if(sync.state !== 'ok') syncNow(true); });
